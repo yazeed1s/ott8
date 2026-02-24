@@ -43,4 +43,6 @@ this is still a simple chain on paper, but real runs are mostly async state wait
 
 - https://docs.aws.amazon.com/mediaconvert/latest/ug/qvbr-guidelines.html
 - https://www.mux.com/articles/abr-adaptive-bitrate
--
+- https://docs.aws.amazon.com/medialive/latest/apireference/channels.html
+- https://pkg.go.dev/github.com/aws/aws-sdk-go-v2/service/medialive#CreateChannelInput
+- https://docs.aws.amazon.com/medialive/latest/ug/creating-channel-template.html
