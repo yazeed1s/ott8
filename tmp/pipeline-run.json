@@ -1,0 +1,65 @@
+{
+  "mediaconnect": {
+    "arn": "arn:aws:mediaconnect:us-east-1:856597687899:flow:1-AAZcXQsJV1QNWgBX-26d83969ab4f:ott8-flow",
+    "name": "ott8-flow",
+    "availability_zone": "us-east-1a",
+    "status": "STANDBY",
+    "source_name": "obs-source",
+    "source_protocol": "srt-listener",
+    "ingest_ip": "13.216.102.78",
+    "ingest_port": 5000
+  },
+  "medialive_input": {
+    "id": "5888506",
+    "arn": "arn:aws:medialive:us-east-1:856597687899:input:5888506",
+    "name": "ott8-ml-input",
+    "state": "DETACHED",
+    "type": "MEDIACONNECT",
+    "mediaconnect_flows": [
+      "arn:aws:mediaconnect:us-east-1:856597687899:flow:1-AAZcXQsJV1QNWgBX-26d83969ab4f:ott8-flow"
+    ]
+  },
+  "mediapackage": {
+    "channel": {
+      "id": "ott8-mp-channel",
+      "arn": "arn:aws:mediapackage:us-east-1:856597687899:channels/dee4e62870a847cdb27ec19352b17c38"
+    },
+    "endpoint": {
+      "id": "ott8-mp-hls",
+      "arn": "arn:aws:mediapackage:us-east-1:856597687899:origin_endpoints/337b9256a4b14e748fa6fb3f05e0d128",
+      "channel_id": "ott8-mp-channel",
+      "url": "https://82934cf9c8696bd2.mediapackage.us-east-1.amazonaws.com/out/v1/337b9256a4b14e748fa6fb3f05e0d128/index.m3u8",
+      "manifest_name": "index",
+      "segment_duration_seconds": 6,
+      "playlist_window_seconds": 60
+    }
+  },
+  "medialive_channel": {
+    "id": "3818437",
+    "arn": "arn:aws:medialive:us-east-1:856597687899:channel:3818437",
+    "name": "ott8-ml-channel",
+    "state": "RUNNING",
+    "channel_class": "SINGLE_PIPELINE",
+    "pipelines_running_count": 1,
+    "input_ids": [
+      "5888506"
+    ]
+  },
+  "cloudfront": {
+    "id": "E36QGX4U5B0R0H",
+    "arn": "arn:aws:cloudfront::856597687899:distribution/E36QGX4U5B0R0H",
+    "domain_name": "d3w1srixqq1ojw.cloudfront.net",
+    "status": "InProgress",
+    "comment": "OTT8 full pipeline distribution",
+    "enabled": true,
+    "etag": "E23ZP02F085DFQ",
+    "origin_domain": "82934cf9c8696bd2.mediapackage.us-east-1.amazonaws.com",
+    "origin_path": "/out/v1/337b9256a4b14e748fa6fb3f05e0d128",
+    "playback_path": "/index.m3u8",
+    "playback_url": "https://d3w1srixqq1ojw.cloudfront.net/index.m3u8"
+  },
+  "obs_url": "srt://13.216.102.78:5000?latency=120\u0026mode=caller",
+  "origin_playback_url": "https://82934cf9c8696bd2.mediapackage.us-east-1.amazonaws.com/out/v1/337b9256a4b14e748fa6fb3f05e0d128/index.m3u8",
+  "cdn_playback_url": "https://d3w1srixqq1ojw.cloudfront.net/index.m3u8",
+  "player_url": "web/index.html?cdn=https%3A%2F%2Fd3w1srixqq1ojw.cloudfront.net%2Findex.m3u8\u0026origin=https%3A%2F%2F82934cf9c8696bd2.mediapackage.us-east-1.amazonaws.com%2Fout%2Fv1%2F337b9256a4b14e748fa6fb3f05e0d128%2Findex.m3u8"
+}

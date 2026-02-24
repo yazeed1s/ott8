@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>OTT8 Live Player</title>
+        <style>
+            :root {
+                --bg-0: #fffaf0;
+                --bg-1: #fff0c9;
+                --bg-2: #ffd8a8;
+                --ink: #1d1d1f;
+                --ink-soft: #4f4f57;
+                --card: rgba(255, 255, 255, 0.78);
+                --line: rgba(29, 29, 31, 0.14);
+                --accent: #0d7a5f;
+                --accent-strong: #0b5b47;
+                --warn: #b4471b;
+            }
+
+            * {
+                box-sizing: border-box;
+            }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                font-family:
+                    "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+                color: var(--ink);
+                background:
+                    radial-gradient(
+                        1200px 520px at 15% 10%,
+                        var(--bg-1),
+                        transparent 60%
+                    ),
+                    radial-gradient(
+                        1000px 450px at 85% 0%,
+                        var(--bg-2),
+                        transparent 55%
+                    ),
+                    linear-gradient(180deg, var(--bg-0), #fff);
+            }
+
+            .wrap {
+                width: min(1024px, 94vw);
+                margin: 2.2rem auto 2.8rem;
+            }
+
+            .panel {
+                background: var(--card);
+                border: 1px solid var(--line);
+                border-radius: 16px;
+                backdrop-filter: blur(6px);
+            }
+
+            .hero {
+                padding: 1.1rem 1.2rem;
+                margin-bottom: 1rem;
+            }
+
+            h1 {
+                margin: 0;
+                font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+                line-height: 1.2;
+                letter-spacing: 0.02em;
+            }
+
+            .sub {
+                margin: 0.5rem 0 0;
+                color: var(--ink-soft);
+                font-size: 0.96rem;
+            }
+
+            .player {
+                overflow: hidden;
+            }
+
+            video {
+                width: 100%;
+                aspect-ratio: 16 / 9;
+                display: block;
+                background: #000;
+            }
+
+            .controls {
+                padding: 0.9rem;
+                display: grid;
+                gap: 0.7rem;
+            }
+
+            .row {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.45rem;
+            }
+
+            button {
+                border: 1px solid transparent;
+                border-radius: 999px;
+                padding: 0.52rem 0.9rem;
+                font: inherit;
+                font-weight: 600;
+                cursor: pointer;
+                background: var(--accent);
+                color: #fff;
+                transition:
+                    transform 120ms ease,
+                    background 150ms ease;
+            }
+
+            button:hover {
+                transform: translateY(-1px);
+                background: var(--accent-strong);
+            }
+
+            button.alt {
+                background: #f3f4f4;
+                color: var(--ink);
+                border-color: var(--line);
+            }
+
+            input[type="url"] {
+                width: 100%;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 0.62rem 0.7rem;
+                font: inherit;
+                background: rgba(255, 255, 255, 0.95);
+            }
+
+            .status {
+                margin: 0;
+                font-size: 0.91rem;
+                color: var(--ink-soft);
+            }
+
+            .status[data-state="error"] {
+                color: var(--warn);
+                font-weight: 600;
+            }
+
+            pre {
+                margin: 0;
+                background: rgba(255, 255, 255, 0.92);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 0.7rem;
+                min-height: 7rem;
+                max-height: 14rem;
+                overflow: auto;
+                color: #2b2b30;
+                font-size: 0.8rem;
+                line-height: 1.35;
+            }
+        </style>
+        <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+    </head>
+    <body>
+        <main class="wrap">
+            <section class="panel hero">
+                <h1>OTT8 Live Validation Player</h1>
+                <p class="sub">
+                    Pass URLs via query string:
+                    <code>?origin=...&amp;cdn=...&amp;src=...</code>.
+                </p>
+            </section>
+
+            <section class="panel player">
+                <video id="video" controls playsinline preload="none"></video>
+                <div class="controls">
+                    <div class="row">
+                        <button id="playOrigin" type="button">
+                            Play Origin
+                        </button>
+                        <button id="playCDN" type="button">Play CDN</button>
+                        <button id="playCustom" class="alt" type="button">
+                            Play Custom
+                        </button>
+                        <button id="stopPlayback" class="alt" type="button">
+                            Stop
+                        </button>
+                    </div>
+                    <input
+                        id="streamUrl"
+                        type="url"
+                        placeholder="https://example.cloudfront.net/index.m3u8"
+                        spellcheck="false"
+                    />
+                    <p id="status" class="status" data-state="idle">Idle</p>
+                    <pre id="log"></pre>
+                </div>
+            </section>
+        </main>
+
+        <script>
+            const params = new URLSearchParams(window.location.search);
+            const video = document.getElementById("video");
+            const streamUrl = document.getElementById("streamUrl");
+            const status = document.getElementById("status");
+            const logEl = document.getElementById("log");
+            const freshMode = params.get("fresh") === "1";
+            if (freshMode) {
+                localStorage.removeItem("ott8:last_src");
+                if ("caches" in window) {
+                    caches
+                        .keys()
+                        .then((keys) =>
+                            Promise.all(keys.map((key) => caches.delete(key))),
+                        )
+                        .catch(() => {});
+                }
+            }
+            const originURL = params.get("origin") || "";
+            const cdnURL = params.get("cdn") || "";
+            const srcURL =
+                params.get("src") ||
+                cdnURL ||
+                originURL ||
+                localStorage.getItem("ott8:last_src") ||
+                "";
+
+            let hls = null;
+
+            function log(message, data) {
+                const ts = new Date().toISOString();
+                const line = data
+                    ? `${ts} ${message} ${JSON.stringify(data)}`
+                    : `${ts} ${message}`;
+                logEl.textContent = `${line}\n${logEl.textContent}`.slice(
+                    0,
+                    5000,
+                );
+                if (data) {
+                    console.log(message, data);
+                    return;
+                }
+                console.log(message);
+            }
+
+            function setStatus(text, state) {
+                status.textContent = text;
+                status.dataset.state = state || "idle";
+            }
+
+            function cleanupHls() {
+                if (!hls) return;
+                hls.destroy();
+                hls = null;
+            }
+
+            function stopPlayback() {
+                cleanupHls();
+                video.pause();
+                video.removeAttribute("src");
+                video.load();
+                setStatus("Stopped", "idle");
+            }
+
+            async function startPlayback(url) {
+                const target = (url || "").trim();
+                if (!target) {
+                    setStatus("Stream URL is empty", "error");
+                    return;
+                }
+
+                streamUrl.value = target;
+                localStorage.setItem("ott8:last_src", target);
+                cleanupHls();
+
+                if (window.Hls && window.Hls.isSupported()) {
+                    hls = new window.Hls({
+                        enableWorker: true,
+                        lowLatencyMode: true,
+                    });
+                    hls.loadSource(target);
+                    hls.attachMedia(video);
+                    hls.on(window.Hls.Events.MEDIA_ATTACHED, () => {
+                        setStatus(`Attached: ${target}`, "ok");
+                        log("HLS media attached");
+                    });
+                    hls.on(window.Hls.Events.MANIFEST_PARSED, (_, data) => {
+                        setStatus(
+                            `Playing (${data.levels.length} levels)`,
+                            "ok",
+                        );
+                        log("Manifest parsed", { levels: data.levels.length });
+                        video
+                            .play()
+                            .catch((err) =>
+                                log("Autoplay blocked", { error: String(err) }),
+                            );
+                    });
+                    hls.on(window.Hls.Events.ERROR, (_, data) => {
+                        log("HLS error", data);
+                        if (data && data.fatal) {
+                            setStatus(`Fatal HLS error: ${data.type}`, "error");
+                            if (
+                                data.type ===
+                                window.Hls.ErrorTypes.NETWORK_ERROR
+                            ) {
+                                hls.startLoad();
+                            } else {
+                                cleanupHls();
+                            }
+                        }
+                    });
+                    return;
+                }
+
+                if (video.canPlayType("application/vnd.apple.mpegurl")) {
+                    video.src = target;
+                    video.addEventListener(
+                        "loadedmetadata",
+                        () => {
+                            setStatus("Playing via native HLS", "ok");
+                            video.play().catch((err) =>
+                                log("Autoplay blocked", {
+                                    error: String(err),
+                                }),
+                            );
+                        },
+                        { once: true },
+                    );
+                    return;
+                }
+
+                setStatus("HLS is not supported in this browser", "error");
+            }
+
+            document
+                .getElementById("playOrigin")
+                .addEventListener("click", () => startPlayback(originURL));
+            document
+                .getElementById("playCDN")
+                .addEventListener("click", () => startPlayback(cdnURL));
+            document
+                .getElementById("playCustom")
+                .addEventListener("click", () =>
+                    startPlayback(streamUrl.value),
+                );
+            document
+                .getElementById("stopPlayback")
+                .addEventListener("click", stopPlayback);
+            streamUrl.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") startPlayback(streamUrl.value);
+            });
+
+            video.addEventListener("error", () => {
+                const err = video.error;
+                const detail = err
+                    ? { code: err.code, message: err.message || "n/a" }
+                    : { code: "n/a" };
+                setStatus("Video element error", "error");
+                log("Video element error", detail);
+            });
+
+            streamUrl.value = srcURL;
+            if (srcURL) {
+                startPlayback(srcURL);
+            } else {
+                setStatus(
+                    "Provide ?src=... or use origin/cdn query params",
+                    "idle",
+                );
+            }
+        </script>
+    </body>
+</html>

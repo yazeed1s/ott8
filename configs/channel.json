@@ -1,0 +1,157 @@
+{
+    "Name": "ott8-ml-channel",
+    "RoleArn": "<MEDIA_LIVE_ROLE_ARN>",
+    "ChannelClass": "SINGLE_PIPELINE",
+    "LogLevel": "WARNING",
+    "InputSpecification": {
+        "Codec": "AVC",
+        "MaximumBitrate": "MAX_20_MBPS",
+        "Resolution": "HD"
+    },
+    "InputAttachments": [
+        {
+            "InputId": "<ML_INPUT_ID>",
+            "InputAttachmentName": "primary",
+            "InputSettings": {
+                "AudioSelectors": [
+                    {
+                        "Name": "default_audio"
+                    }
+                ]
+            }
+        }
+    ],
+    "Destinations": [
+        {
+            "Id": "destination-mediapackage",
+            "MediaPackageSettings": [
+                {
+                    "ChannelId": "<MEDIAPACKAGE_CHANNEL_ID>"
+                }
+            ]
+        }
+    ],
+    "EncoderSettings": {
+        "TimecodeConfig": {
+            "Source": "SYSTEMCLOCK"
+        },
+        "AudioDescriptions": [
+            {
+                "Name": "audio_aac_128",
+                "AudioSelectorName": "default_audio",
+                "CodecSettings": {
+                    "AacSettings": {
+                        "Bitrate": 128000,
+                        "CodingMode": "CODING_MODE_2_0",
+                        "InputType": "NORMAL",
+                        "Profile": "LC",
+                        "RateControlMode": "CBR",
+                        "RawFormat": "NONE",
+                        "SampleRate": 48000,
+                        "Spec": "MPEG4"
+                    }
+                }
+            }
+        ],
+        "VideoDescriptions": [
+            {
+                "Name": "video_1080p",
+                "Width": 1920,
+                "Height": 1080,
+                "CodecSettings": {
+                    "H264Settings": {
+                        "Bitrate": 6000000,
+                        "FramerateControl": "SPECIFIED",
+                        "FramerateNumerator": 30,
+                        "FramerateDenominator": 1,
+                        "ParControl": "SPECIFIED",
+                        "ParNumerator": 1,
+                        "ParDenominator": 1,
+                        "GopSize": 2.0,
+                        "GopSizeUnits": "SECONDS",
+                        "RateControlMode": "CBR",
+                        "ScanType": "PROGRESSIVE"
+                    }
+                }
+            },
+            {
+                "Name": "video_720p",
+                "Width": 1280,
+                "Height": 720,
+                "CodecSettings": {
+                    "H264Settings": {
+                        "Bitrate": 3000000,
+                        "FramerateControl": "SPECIFIED",
+                        "FramerateNumerator": 30,
+                        "FramerateDenominator": 1,
+                        "ParControl": "SPECIFIED",
+                        "ParNumerator": 1,
+                        "ParDenominator": 1,
+                        "GopSize": 2.0,
+                        "GopSizeUnits": "SECONDS",
+                        "RateControlMode": "CBR",
+                        "ScanType": "PROGRESSIVE"
+                    }
+                }
+            },
+            {
+                "Name": "video_480p",
+                "Width": 854,
+                "Height": 480,
+                "CodecSettings": {
+                    "H264Settings": {
+                        "Bitrate": 1200000,
+                        "FramerateControl": "SPECIFIED",
+                        "FramerateNumerator": 30,
+                        "FramerateDenominator": 1,
+                        "ParControl": "SPECIFIED",
+                        "ParNumerator": 1,
+                        "ParDenominator": 1,
+                        "GopSize": 2.0,
+                        "GopSizeUnits": "SECONDS",
+                        "RateControlMode": "CBR",
+                        "ScanType": "PROGRESSIVE"
+                    }
+                }
+            }
+        ],
+        "OutputGroups": [
+            {
+                "Name": "mediapackage_group",
+                "OutputGroupSettings": {
+                    "MediaPackageGroupSettings": {
+                        "Destination": {
+                            "DestinationRefId": "destination-mediapackage"
+                        }
+                    }
+                },
+                "Outputs": [
+                    {
+                        "OutputName": "out_1080p",
+                        "VideoDescriptionName": "video_1080p",
+                        "AudioDescriptionNames": ["audio_aac_128"],
+                        "OutputSettings": {
+                            "MediaPackageOutputSettings": {}
+                        }
+                    },
+                    {
+                        "OutputName": "out_720p",
+                        "VideoDescriptionName": "video_720p",
+                        "AudioDescriptionNames": ["audio_aac_128"],
+                        "OutputSettings": {
+                            "MediaPackageOutputSettings": {}
+                        }
+                    },
+                    {
+                        "OutputName": "out_480p",
+                        "VideoDescriptionName": "video_480p",
+                        "AudioDescriptionNames": ["audio_aac_128"],
+                        "OutputSettings": {
+                            "MediaPackageOutputSettings": {}
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}
